@@ -1,0 +1,4 @@
+model,angle_error_deg
+baseline (direction now),59.067870036101084
+climatology (train mean),67.54415062113118
+Ridge A,53.05068058802581
