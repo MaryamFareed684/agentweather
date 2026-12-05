@@ -6,6 +6,7 @@ drift_log       : one row per drift check that crossed a threshold (or was check
 """
 import os
 import uuid
+import time
 from datetime import datetime, timezone
 
 import pandas as pd
@@ -52,9 +53,20 @@ def _new_ids(n: int) -> list:
     return [str(uuid.uuid4()) for _ in range(n)]
 
 
-def _insert(fg, df: pd.DataFrame, wait: bool = False) -> None:
-    fg.insert(df, write_options={"wait_for_job": wait})
+def insert_with_retry(fg, df: pd.DataFrame, wait: bool = False, tries: int = 3) -> bool:
+    """Insert rows. Try up to 'tries' times. Never crash: return False if it still fails."""
+    for attempt in range(1, tries + 1):
+        try:
+            fg.insert(df, write_options={"wait_for_job": wait})
+            return True
+        except Exception as error:
+            print(f"  WARNING: insert into '{fg.name}' failed (try {attempt}/{tries}): {str(error)[:200]}")
+            if attempt < tries:
+                time.sleep(10)
+    return False
 
+
+_insert = insert_with_retry
 
 def log_forecasts(forecast_df: pd.DataFrame, run_time: datetime, model_versions: dict,
                   wait: bool = False) -> int:
