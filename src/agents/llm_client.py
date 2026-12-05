@@ -28,7 +28,7 @@ SYSTEM_PROMPT = (
 
 def call_llm(prompt: str, agent: str, system: str = SYSTEM_PROMPT, json_mode: bool = False,
              api_key: str | None = None, model: str | None = None, tries: int = 2,
-             log: bool = True) -> dict:
+             log: bool = True, validator=None) -> dict:
     """Ask the LLM. Out: dict with 'text', 'status' ('ok' or 'failed'), 'error', 'latency_s'."""
     model = model or os.getenv("GROQ_MODEL") or DEFAULT_MODEL
     text, error, status = "", "", "failed"
@@ -49,6 +49,8 @@ def call_llm(prompt: str, agent: str, system: str = SYSTEM_PROMPT, json_mode: bo
             text = (reply.choices[0].message.content or "").strip()
             if not text:
                 raise ValueError("empty answer from the LLM")
+            if validator is not None:
+                validator(text)      # raises ValueError if the answer is not acceptable
             status, error = "ok", ""
             break
         except Exception as e:      # wrong key, timeout, rate limit, network, empty answer ...
