@@ -1,0 +1,11 @@
+hopsworks[python]==5.2.3
+pandas==2.3.3
+numpy==2.4.6
+scipy==1.18.1
+scikit-learn==1.9.1
+joblib==1.6.0
+pyarrow==25.0.1
+python-dotenv==1.2.4
+requests==2.34.2
+groq==1.7.0
+langgraph==1.2.25

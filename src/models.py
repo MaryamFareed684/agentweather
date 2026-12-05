@@ -12,12 +12,19 @@ from sklearn.ensemble import RandomForestClassifier
 
 import pandas as pd
 import numpy as np
-import torch
+try:
+    import torch
+    from torch import nn
+except ImportError:      # the hourly workflow does not train LSTMs, so it does not install torch
+    torch = None
+
+    class nn:            # tiny stand-in so the class definition below still works
+        Module = object
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.linear_model import Ridge
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
-from torch import nn
+
 
 from feature_pipeline import TARGETS
 
