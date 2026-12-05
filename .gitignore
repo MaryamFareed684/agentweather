@@ -222,3 +222,5 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 data/cache/
+data/drift_result.json
+data/drift_alert.md

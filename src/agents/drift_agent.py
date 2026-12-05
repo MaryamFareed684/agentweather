@@ -15,9 +15,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import numpy as np
 import pandas as pd
 from scipy.stats import ks_2samp
+import json
 
 from data_loader import load_all
-from logging_utils import get_fs
+from logging_utils import get_fs, log_drift, now_utc
 from registry import get_model_registry
 from training_pipeline import get_current_model, model_name
 
@@ -155,6 +156,123 @@ def show_model(title: str, results: list) -> None:
             print(f"  {r['metric']:18} {r['n']:6d} {r['recent_rmse']:12.3f} {r['val_rmse']:11.3f} "
                   f"{r['score']:6.2f} {r['threshold']:6.1f}  {'DRIFT' if r['drifted'] else 'ok'}")
 
+# ---------------- THE AGENT ----------------
+ROOT = Path(__file__).resolve().parents[2]
+COOLDOWN_HOURS = 24
+
+
+def _clean(e: dict) -> dict:
+    return {"metric": e["metric"], "drift_type": e["drift_type"],
+            "score": round(float(e["score"]), 3), "threshold": e["threshold"]}
+
+
+def drift_agent(state: dict, data_shift: dict | None = None, model_shift: dict | None = None,
+                log: bool = True) -> dict:
+    """Check data drift and model drift, write the drift log, and decide the actions."""
+    df = state.get("features")
+    if df is None:
+        df = load_all(use_cache=False)
+    run_time = pd.Timestamp(state.get("run_time") or now_utc())
+
+    scores = data_drift_scores(df, shift=data_shift)
+    try:
+        scores += model_drift_scores(df, load_ledger(), validation_scores(), shift=model_shift)
+    except Exception as e:     # data drift still works if the model check fails
+        print(f"  WARNING: model drift could not be checked: {type(e).__name__}: {str(e)[:150]}")
+    scores = [s for s in scores if np.isfinite(s["score"])]
+    events = [s for s in scores if s["drifted"]]
+
+    last = state.get("last_train_request_time")
+    in_cooldown = bool(last) and (run_time - pd.Timestamp(last)) < pd.Timedelta(hours=COOLDOWN_HOURS)
+    request = bool(events) and not in_cooldown
+    if not events:
+        action = "none"
+    elif request:
+        action = "team alert + training requested"
+    else:
+        action = f"logged only (cooldown, last request {last})"
+
+    if log:
+        log_drift([{"metric": s["metric"], "drift_type": s["drift_type"], "score": s["score"],
+                    "threshold": s["threshold"], "action_taken": action if s["drifted"] else "none"}
+                   for s in scores])
+
+    # files that the GitHub workflow reads (Day 6)
+    out_dir = ROOT / "data"
+    out_dir.mkdir(exist_ok=True)
+    (out_dir / "drift_result.json").write_text(
+        json.dumps({"request_training": request, "events": [_clean(e) for e in events]}, indent=2))
+    alert_file = out_dir / "drift_alert.md"
+    if request:
+        lines = ["# AgentWeather drift alert", "", f"Time (UTC): {run_time}", "",
+                 "| Type | Metric | Score | Limit |", "|---|---|---|---|"]
+        lines += [f"| {e['drift_type']} | {e['metric']} | {e['score']:.2f} | {e['threshold']} |" for e in events]
+        lines += ["", f"Action: training requested (cooldown {COOLDOWN_HOURS} hours)."]
+        alert_file.write_text("\n".join(lines))
+    elif alert_file.exists():
+        alert_file.unlink()
+
+    return dict(drift_results=[_clean(e) for e in events], request_training=request,
+                last_train_request_time=str(run_time) if request else last)
+
+# ---------------- THE AGENT ----------------
+ROOT = Path(__file__).resolve().parents[2]
+COOLDOWN_HOURS = 24
+
+
+def _clean(e: dict) -> dict:
+    return {"metric": e["metric"], "drift_type": e["drift_type"],
+            "score": round(float(e["score"]), 3), "threshold": e["threshold"]}
+
+
+def drift_agent(state: dict, data_shift: dict | None = None, model_shift: dict | None = None,
+                log: bool = True) -> dict:
+    """Check data drift and model drift, write the drift log, and decide the actions."""
+    df = state.get("features")
+    if df is None:
+        df = load_all(use_cache=False)
+    run_time = pd.Timestamp(state.get("run_time") or now_utc())
+
+    scores = data_drift_scores(df, shift=data_shift)
+    try:
+        scores += model_drift_scores(df, load_ledger(), validation_scores(), shift=model_shift)
+    except Exception as e:     # data drift still works if the model check fails
+        print(f"  WARNING: model drift could not be checked: {type(e).__name__}: {str(e)[:150]}")
+    scores = [s for s in scores if np.isfinite(s["score"])]
+    events = [s for s in scores if s["drifted"]]
+
+    last = state.get("last_train_request_time")
+    in_cooldown = bool(last) and (run_time - pd.Timestamp(last)) < pd.Timedelta(hours=COOLDOWN_HOURS)
+    request = bool(events) and not in_cooldown
+    if not events:
+        action = "none"
+    elif request:
+        action = "team alert + training requested"
+    else:
+        action = f"logged only (cooldown, last request {last})"
+
+    if log:
+        log_drift([{"metric": s["metric"], "drift_type": s["drift_type"], "score": s["score"],
+                    "threshold": s["threshold"], "action_taken": action if s["drifted"] else "none"}
+                   for s in scores])
+
+    # files that the GitHub workflow reads (Day 6)
+    out_dir = ROOT / "data"
+    out_dir.mkdir(exist_ok=True)
+    (out_dir / "drift_result.json").write_text(
+        json.dumps({"request_training": request, "events": [_clean(e) for e in events]}, indent=2))
+    alert_file = out_dir / "drift_alert.md"
+    if request:
+        lines = ["# AgentWeather drift alert", "", f"Time (UTC): {run_time}", "",
+                 "| Type | Metric | Score | Limit |", "|---|---|---|---|"]
+        lines += [f"| {e['drift_type']} | {e['metric']} | {e['score']:.2f} | {e['threshold']} |" for e in events]
+        lines += ["", f"Action: training requested (cooldown {COOLDOWN_HOURS} hours)."]
+        alert_file.write_text("\n".join(lines))
+    elif alert_file.exists():
+        alert_file.unlink()
+
+    return dict(drift_results=[_clean(e) for e in events], request_training=request,
+                last_train_request_time=str(run_time) if request else last)
             
 if __name__ == "__main__":
     data = load_all(use_cache=False)

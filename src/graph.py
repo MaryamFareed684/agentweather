@@ -7,6 +7,7 @@ Run once:
 """
 import sys
 from pathlib import Path
+from agents.drift_agent import drift_agent
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -44,6 +45,7 @@ class AgentState(TypedDict, total=False):
     report_time: Any
     # from the Drift Agent (Day 5)
     drift_results: list
+    features: Any
     request_training: bool
     # remembered between runs
     last_alert_keys: list
@@ -121,16 +123,13 @@ def decide_report(state: AgentState) -> str:
     return "report" if age >= pd.Timedelta(hours=REPORT_EVERY_HOURS) else "skip"
 
 
-def drift_placeholder(state: AgentState) -> dict:
-    return {"drift_results": [], "request_training": False}
-
-
-def build_graph(fresh=True, log=True, api_key=None):
+def build_graph(fresh=True, log=True, api_key=None, data_shift=None, model_shift=None):
     graph = StateGraph(AgentState)
     graph.add_node("forecast", safe("forecast", lambda s: forecast_agent(s, fresh=fresh, log=log)))
     graph.add_node("alert", safe("alert", lambda s: alert_agent(s, api_key=api_key)))
     graph.add_node("report", safe("report", lambda s: report_agent(s, api_key=api_key)))
-    graph.add_node("drift", safe("drift", drift_placeholder))
+    graph.add_node("drift", safe("drift", lambda s: drift_agent(
+        s, data_shift=data_shift, model_shift=model_shift, log=log)))
 
     graph.add_edge(START, "forecast")
     graph.add_edge("forecast", "alert")
@@ -140,8 +139,9 @@ def build_graph(fresh=True, log=True, api_key=None):
     return graph.compile()
 
 
-def run_once(fresh=True, log=True, save=True, wait_state=False, api_key=None) -> dict:
-    app = build_graph(fresh=fresh, log=log, api_key=api_key)
+def run_once(fresh=True, log=True, save=True, wait_state=False, api_key=None,
+             data_shift=None, model_shift=None) -> dict:
+    app = build_graph(fresh=fresh, log=log, api_key=api_key, data_shift=data_shift, model_shift=model_shift)
     start_state = load_state()
     print("Loaded state:", {k: (v if k != "alerts" else f"{len(v)} messages") for k, v in start_state.items()})
     final = app.invoke(start_state)
@@ -158,20 +158,28 @@ def print_summary(final: dict) -> None:
     print("Report             :", final.get("report_source", "skipped (not needed)"))
     if final.get("report"):
         print("  headline         :", final["report"].get("headline"))
-    print("Drift              :", final.get("drift_results"), "| request_training:", final.get("request_training"))
+    print("Drift events       :", len(final.get("drift_results", [])))
+    for e in final.get("drift_results", []):
+        print(f"  {e['drift_type']} drift in {e['metric']}: score {e['score']} (limit {e['threshold']})")
+    print("Request training  :", final.get("request_training"),
+          "| last request:", final.get("last_train_request_time"))
     print("Errors             :", final.get("errors", []))
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Run the AgentWeather graph once")
     parser.add_argument("--cached", action="store_true", help="use the local data copy (may be old)")
-    parser.add_argument("--no-log", action="store_true", help="forecast agent writes no logs")
+    parser.add_argument("--no-log", action="store_true", help="agents write no logs")
     parser.add_argument("--no-save", action="store_true", help="do not save the state")
     parser.add_argument("--wait-state", action="store_true", help="wait until the state is stored (testing)")
     parser.add_argument("--bad-key", action="store_true", help="wrong LLM key on purpose")
+    parser.add_argument("--inject-drift", action="store_true",
+                        help="test: temperature +10 C in the data, forecasts +5 C too warm")
     args = parser.parse_args()
 
     result = run_once(fresh=not args.cached, log=not args.no_log, save=not args.no_save,
                       wait_state=args.wait_state,
-                      api_key="wrong_key_on_purpose" if args.bad_key else None)
+                      api_key="wrong_key_on_purpose" if args.bad_key else None,
+                      data_shift={"temperature_c": 10} if args.inject_drift else None,
+                      model_shift={"temperature_c": 5} if args.inject_drift else None)
     print_summary(result)
