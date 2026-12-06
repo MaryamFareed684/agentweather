@@ -136,9 +136,7 @@ Results (`docs/`): `model_comparison.md` / `.csv` (all models, validation),
 `rain_comparison.csv`, `wind_direction_comparison.csv`, `pred_vs_actual_week.png`,
 `error_by_hour.png`, `lstm_loss_temperature.png`, `week3_notes.md`, `week3_answers
 
-
-## Week 3: Model Training, Evaluation and Model Registry
-
+## Week 3: goal, results and registry
 **Goal:** Train models that predict each weather metric 24 hours ahead, compare them fairly with a naive baseline, and keep the best ones in the Hopsworks Model Registry.
 
 ### How the models are tested
@@ -169,6 +167,7 @@ python src/training_pipeline.py --fresh                 # read newest data from 
 ### Files
 - `src/`: data_loader, metrics, models, sequences, registry, training_pipeline, comparison scripts
 - `docs/`: model_comparison, winners, test results, plots, week3_notes, week3_answers
+
 
 
 ## Week 4: Agents, logging, drift and automation
