@@ -111,11 +111,22 @@ def save_forecast(out: pd.DataFrame, run_time) -> None:
     insert_with_retry(fg, df)
 
 
+STALE_HOURS = 3      # a newest feature row older than this is "stale data"
+
+
 def forecast_agent(state: dict | None = None, fresh: bool = True, log: bool = True) -> dict:
     """The agent. Out: a dict with the new state fields (this is what LangGraph wants)."""
     run_time = now_utc()
     df = load_all(use_cache=not fresh)
     rows = newest_rows(df)
+
+    newest = pd.to_datetime(rows["time"].max(), utc=True).tz_localize(None)
+    stale_hours = (pd.Timestamp(run_time) - newest).total_seconds() / 3600
+    is_stale = stale_hours > STALE_HOURS
+    problems = []
+    if is_stale:
+        problems.append(f"stale data: newest feature row is {stale_hours:.1f} hours old, forecast not saved")
+        print(f"  WARNING: {problems[0]}")
 
     models, versions = load_models()
     raw = make_forecast(rows, models)
@@ -124,7 +135,7 @@ def forecast_agent(state: dict | None = None, fresh: bool = True, log: bool = Tr
     versions["wind_direction_deg"] = versions["wind_dir_sin"]
     versions = {m: v for m, v in versions.items() if m in forecast.columns}
 
-    if log:
+    if log and not is_stale:
         save_forecast(forecast, run_time)
         log_forecasts(forecast, run_time, versions)
 
@@ -133,7 +144,9 @@ def forecast_agent(state: dict | None = None, fresh: bool = True, log: bool = Tr
         "forecast": forecast,
         "model_versions": versions,
         "clipped_counts": clipped,
-        "newest_feature_time": pd.to_datetime(rows["time"].max(), utc=True).tz_localize(None),
+        "newest_feature_time": newest,
+        "features": df,
+        "errors": problems,
     }
 
 

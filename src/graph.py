@@ -122,6 +122,13 @@ def decide_report(state: AgentState) -> str:
     age = pd.Timestamp(run_time) - pd.Timestamp(last)
     return "report" if age >= pd.Timedelta(hours=REPORT_EVERY_HOURS) else "skip"
 
+def decide_after_forecast(state: AgentState) -> str:
+    """Stop the run if there is no forecast, or if it was made from stale data."""
+    if "forecast" not in state or any(str(e).startswith("stale data") for e in state.get("errors", [])):
+        return "stop"
+    return "alert"
+
+
 
 def build_graph(fresh=True, log=True, api_key=None, data_shift=None, model_shift=None):
     graph = StateGraph(AgentState)
@@ -132,7 +139,7 @@ def build_graph(fresh=True, log=True, api_key=None, data_shift=None, model_shift
         s, data_shift=data_shift, model_shift=model_shift, log=log)))
 
     graph.add_edge(START, "forecast")
-    graph.add_edge("forecast", "alert")
+    graph.add_conditional_edges("forecast", decide_after_forecast, {"alert": "alert", "stop": END})
     graph.add_conditional_edges("alert", decide_report, {"report": "report", "skip": "drift"})
     graph.add_edge("report", "drift")
     graph.add_edge("drift", END)

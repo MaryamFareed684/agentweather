@@ -49,7 +49,7 @@ def build_sequences(df, train, val, test, target=TARGET, now_col=NOW_COL, seq_le
         data[name] = {
             "X": np.ascontiguousarray(windows[mask]),
                     "y": meta.loc[mask, target].to_numpy(dtype="float32"),
-            "now": meta.loc[mask, NOW_COL].to_numpy(dtype="float32"),
+                   "now": meta.loc[mask, now_col].to_numpy(dtype="float32"),
             "time": meta.loc[mask, "time"].reset_index(drop=True),
         }
     return data, scaler
