@@ -134,7 +134,42 @@ Experiment scripts (kept as history): `baseline_check.py`, `train_ridge_temp.py`
 Results (`docs/`): `model_comparison.md` / `.csv` (all models, validation),
 `winners.csv`, `test_results.csv`, `test_rain.csv`, `test_wind_direction.csv`,
 `rain_comparison.csv`, `wind_direction_comparison.csv`, `pred_vs_actual_week.png`,
-`error_by_hour.png`, `lstm_loss_temperature.png`, `week3_notes.md`, `week3_answers.md`.
+`error_by_hour.png`, `lstm_loss_temperature.png`, `week3_notes.md`, `week3_answers
+
+
+## Week 3: Model Training, Evaluation and Model Registry
+
+**Goal:** Train models that predict each weather metric 24 hours ahead, compare them fairly with a naive baseline, and keep the best ones in the Hopsworks Model Registry.
+
+### How the models are tested
+- The data is split by time: 70% train, 15% validation, 15% test, with a 24-hour gap between the parts. It is never split randomly.
+- The scaler is fitted on the training data only.
+- The naive baseline is "tomorrow = right now". Every model must beat it.
+- The test set was opened only once, at the end, for the winning models.
+- Scores: RMSE, MAE and R2. Rain probability uses the Brier score and ROC-AUC. Wind direction uses the angle error in degrees.
+
+### Models compared
+Ridge, Random Forest, Prophet and LSTM (PyTorch). Each was tried in two versions: predict the value (A) or predict the 24-hour change (B).
+
+### Main results
+- Models clearly beat the baseline for AQI (+5.5%), precipitation (+33%), wind speed (+23%), rain probability (AUC 0.795 validation, 0.862 test) and wind direction (49.9 vs 58.0 degrees).
+- For temperature, UV index and humidity, the baseline is very hard to beat, and the results flip between validation and test. This is reported honestly.
+- Limits: only 13 months of data (each season is seen once), so there is a seasonal bias. The rain amount is almost unpredictable (R2 near 0).
+
+### Model Registry
+`src/training_pipeline.py` trains 9 models (six metrics, wind direction as sin and cos, rain probability) and saves them as `weather_<metric>` with their scores. A new model replaces the current one only if it is at least 0.5% better on the same latest validation window.
+
+```
+python src/training_pipeline.py                         # train all, promote only if better
+python src/training_pipeline.py --metric temperature_c  # one metric
+python src/training_pipeline.py --dry-run               # compare, save nothing
+python src/training_pipeline.py --fresh                 # read newest data from Hopsworks
+```
+
+### Files
+- `src/`: data_loader, metrics, models, sequences, registry, training_pipeline, comparison scripts
+- `docs/`: model_comparison, winners, test results, plots, week3_notes, week3_answers
+
 
 ## Week 4: Agents, logging, drift and automation
 
