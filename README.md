@@ -102,35 +102,87 @@ Check the stored data with `python src/check_store.py`.
 - `docs/data_schema.md`: columns, units and sources
 - `docs/imputation.md`: missing-value rules and results
 
-## Week 3: Model Training, Evaluation and Model Registry
+## Week 3: model training, evaluation and Model Registry
 
-**Goal:** Train models that predict each weather metric 24 hours ahead, compare them fairly with a naive baseline, and keep the best ones in the Hopsworks Model Registry.
-
-### How the models are tested
-- The data is split by time: 70% train, 15% validation, 15% test, with a 24-hour gap between the parts. It is never split randomly.
-- The scaler is fitted on the training data only.
-- The naive baseline is "tomorrow = right now". Every model must beat it.
-- The test set was opened only once, at the end, for the winning models.
-- Scores: RMSE, MAE and R2. Rain probability uses the Brier score and ROC-AUC. Wind direction uses the angle error in degrees.
-
-### Models compared
-Ridge, Random Forest, Prophet and LSTM (PyTorch). Each was tried in two versions: predict the value (A) or predict the 24-hour change (B).
-
-### Main results
-- Models clearly beat the baseline for AQI (+5.5%), precipitation (+33%), wind speed (+23%), rain probability (AUC 0.795 validation, 0.862 test) and wind direction (49.9 vs 58.0 degrees).
-- For temperature, UV index and humidity, the baseline is very hard to beat, and the results flip between validation and test. This is reported honestly.
-- Limits: only 13 months of data (each season is seen once), so there is a seasonal bias. The rain amount is almost unpredictable (R2 near 0).
-
-### Model Registry
-`src/training_pipeline.py` trains 9 models (six metrics, wind direction as sin and cos, rain probability) and saves them as `weather_<metric>` with their scores. A new model replaces the current one only if it is at least 0.5% better on the same latest validation window.
+Run the training pipeline (trains every model, and replaces the model in the
+Hopsworks Model Registry only if the new one is at least 0.5% better on the same
+latest validation window):
 
 ```
-python src/training_pipeline.py                         # train all, promote only if better
+python src/training_pipeline.py                         # all models
 python src/training_pipeline.py --metric temperature_c  # one metric
 python src/training_pipeline.py --dry-run               # compare, save nothing
-python src/training_pipeline.py --fresh                 # read newest data from Hopsworks
+python src/training_pipeline.py --fresh                 # read newest data from Hopsworks (slow)
 ```
 
-### Files
-- `src/`: data_loader, metrics, models, sequences, registry, training_pipeline, comparison scripts
-- `docs/`: model_comparison, winners, test results, plots, week3_notes, week3_answers
+Main files (`src/`):
+
+| File | What it does |
+|---|---|
+| `data_loader.py` | Loads the feature table, removes rows without a target, splits by time (70/15/15 with a 24 h gap) |
+| `metrics.py` | RMSE, MAE and R2 in one function |
+| `models.py` | Ridge, Random Forest, rain classifier, LSTM, Prophet, and the classes saved in the registry |
+| `sequences.py` | Builds 24-hour windows for the LSTM (scaler fitted on training data only) |
+| `registry.py` | Login to the Hopsworks Model Registry |
+| `training_pipeline.py` | Train, compare with the current model, promote only if better |
+
+Experiment scripts (kept as history): `baseline_check.py`, `train_ridge_temp.py`,
+`tune_ridge_temp.py`, `train_rf_temp.py`, `tune_rf_temp.py`, `prophet_temp.py`,
+`train_lstm_temp.py`, `compare_models.py`, `prophet_all.py`, `compare_special.py`,
+`pick_winners.py`, `test_set.py`, `registry_test.py`.
+
+Results (`docs/`): `model_comparison.md` / `.csv` (all models, validation),
+`winners.csv`, `test_results.csv`, `test_rain.csv`, `test_wind_direction.csv`,
+`rain_comparison.csv`, `wind_direction_comparison.csv`, `pred_vs_actual_week.png`,
+`error_by_hour.png`, `lstm_loss_temperature.png`, `week3_notes.md`, `week3_answers.md`.
+
+## Week 4: Agents, logging, drift and automation
+
+### Architecture
+
+Every hour, GitHub Actions runs `hourly.yml`:
+
+1. The feature pipeline fetches the newest data from Open-Meteo and saves it in Hopsworks.
+2. `src/graph.py` runs a LangGraph with four agents:
+   - **Forecast Agent** (code only): loads the current models, makes the next 24 hours forecast, and saves it in `weather_forecast` and `forecast_ledger`. It stops the run if the newest data is older than 3 hours.
+   - **Alert Agent**: fixed rules from `docs/thresholds.md` decide the hazards. The LLM only writes the message (public, sensitive groups, outdoor workers). Numbers are checked by a validator, and a template message is used if the LLM fails.
+   - **Report Agent**: facts are computed in Python, the LLM writes a short report, a validator checks the numbers, and a template report is the fallback. It runs only for a new alert or when the last report is 24 hours old.
+   - **Drift Agent** (code only): data drift (KS distance, last 7 days against the previous 28 days) and model drift (recent RMSE against the validation RMSE). A drift event writes `data/drift_alert.md` and requests training, with a 24 hour cooldown.
+3. If drift is found, the workflow opens a GitHub issue and starts `training.yml`.
+
+`training.yml` also runs daily at 01:30 UTC and can be started by hand.
+
+Agent state is saved in the Hopsworks feature group `agent_state`. Logs are in three feature groups: `agent_call_log`, `forecast_ledger`, `drift_log`.
+
+### How to run each part (from the project folder, with the venv on)
+
+- Feature pipeline: `python src\feature_pipeline.py --help` (the exact live command is in `.github/workflows/hourly.yml`)
+- Whole graph: `python src\graph.py` (options: `--cached`, `--no-log`, `--no-save`, `--wait-state`, `--bad-key`, `--inject-drift`)
+- Forecast Agent: `python src\agents\forecast_agent.py` (options: `--cached`, `--no-log`)
+- Alert Agent: `python src\agents\alert_agent.py --fake` or `--real` or `--bad-key`
+- Report Agent: `python src\agents\report_agent.py`
+- Drift Agent: `python src\agents\drift_agent.py`
+- Drift threshold calibration: `python src\drift_calibration.py`
+- Read the logs: `python src\check_logs.py`, `python src\log_stats.py`, `python src\show_alerts.py`
+- Failure tests: `python src\test_missing_hour.py`, `python src\test_gap_chain.py`
+- Training: `python src\training_pipeline.py --fresh`
+
+### Secrets
+
+Set these in GitHub (Settings, Secrets and variables, Actions) and in a local `.env` file. Never commit the values.
+
+`HOPSWORKS_API_KEY`, `GROQ_API_KEY`, `OPENWEATHER_API_KEY`, `AQICN_TOKEN`
+
+### Documents
+
+- `docs/agent_design.md`: what each agent does and why
+- `docs/drift_design.md`: drift methods, thresholds and cooldown
+- `docs/agent_performance.md`: numbers from the logs and the failure tests
+- `docs/thresholds.md`: alert rules
+
+### Known limits
+
+- GitHub cron is best effort, so some hourly runs are skipped.
+- Hopsworks jobs sometimes fail on the first try, so the code retries.
+- The precipitation (mm) forecast is flat, so rain alerts use rain probability.
+- Model drift needs 24 graded hours, so it is still early.
