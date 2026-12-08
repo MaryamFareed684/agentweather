@@ -28,7 +28,7 @@ def _wait_done(job, max_wait_s=600):
     return _newest(job)
 
 
-def flush_jobs(names=NAMES, tries=3):
+def flush_jobs(names=NAMES, tries=5):
     fs = get_fs()
     result = {}
     for name in names:
@@ -49,7 +49,7 @@ def flush_jobs(names=NAMES, tries=3):
                         break
                 except Exception as err:
                     print("    error:", str(err)[:150])
-                time.sleep(20)
+                time.sleep(60)
         except Exception as err:
             result[name] = "check failed: " + str(err)[:100]
         print(f"  {name}: {result[name]}")

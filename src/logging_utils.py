@@ -53,7 +53,7 @@ def _new_ids(n: int) -> list:
     return [str(uuid.uuid4()) for _ in range(n)]
 
 
-def insert_with_retry(fg, df: pd.DataFrame, wait: bool = False, tries: int = 3) -> bool:
+def insert_with_retry(fg, df: pd.DataFrame, wait: bool = False, tries: int = 4) -> bool:
     """Insert rows. Try up to 'tries' times. Never crash: return False if it still fails.
     On GitHub we set FG_WAIT_FOR_JOB=1. Then every insert waits for the Hopsworks saving job.
     A failed job raises an error, so the next try sends the rows again."""
@@ -66,7 +66,7 @@ def insert_with_retry(fg, df: pd.DataFrame, wait: bool = False, tries: int = 3) 
         except Exception as error:
             print(f"  WARNING: insert into '{fg.name}' failed (try {attempt}/{tries}): {str(error)[:200]}")
             if attempt < tries:
-                time.sleep(20)
+                time.sleep(45)
     return False
 
 
