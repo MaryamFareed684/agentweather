@@ -74,4 +74,4 @@ jobs:
 
       - name: Check that all Hopsworks saving jobs finished
         if: always()
-        run: python src/job_flush.pys
+        run: python src/job_flush.py
