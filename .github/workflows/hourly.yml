@@ -25,6 +25,7 @@ jobs:
       AQICN_TOKEN: ${{ secrets.AQICN_TOKEN }}
       GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
       GROQ_MODEL: openai/gpt-oss-120b
+      SKIP_FORECAST_TABLE: "1"   # on GitHub the forecast is saved in forecast_ledger only
       FG_WAIT_FOR_JOB: "1"   # every write waits for its Hopsworks job and sends the rows again if the job fails
     steps:
       - uses: actions/checkout@v4

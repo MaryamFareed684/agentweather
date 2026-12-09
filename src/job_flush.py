@@ -1,11 +1,14 @@
 """Makes sure the Hopsworks saving (materialization) jobs really finished.
 Checks the jobs one after another and starts a failed job again."""
+import os
 import sys
 import time
 
 from logging_utils import get_fs
 
 NAMES = ["weather_forecast", "forecast_ledger", "agent_call_log", "drift_log", "agent_state"]
+if os.getenv("SKIP_FORECAST_TABLE", "0") == "1":
+    NAMES.remove("weather_forecast")
 DONE = {"FINISHED", "FAILED", "KILLED", "FRAMEWORK_FAILURE",
         "APP_MASTER_START_FAILED", "INITIALIZATION_FAILED"}
 

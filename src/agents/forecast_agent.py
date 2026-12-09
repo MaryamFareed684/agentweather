@@ -96,6 +96,10 @@ def post_process(out: pd.DataFrame):
 
 def save_forecast(out: pd.DataFrame, run_time) -> None:
     """Save the 24-hour forecast. For the same hour, the newest run wins."""
+    import os
+    if os.getenv("SKIP_FORECAST_TABLE", "0") == "1":
+        print("  (weather_forecast table skipped: the forecast is saved in forecast_ledger)")
+        return
     df = out.copy()
     df["run_time"] = pd.Timestamp(run_time)
     fg = get_fs().get_or_create_feature_group(
