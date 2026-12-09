@@ -33,7 +33,7 @@ def flush_jobs(names=NAMES, tries=5):
     result = {}
     for name in names:
         try:
-            job = fs.get_feature_group(name, version=1).materialization_job
+            job = fs.get_feature_group(name, version=2 if name == "weather_forecast" else 1).materialization_job
             e = _wait_done(job)
             if e is None or str(e.final_status).upper() == "SUCCEEDED":
                 result[name] = "ok"

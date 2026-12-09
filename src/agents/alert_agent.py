@@ -172,7 +172,7 @@ def _fake_forecast() -> pd.DataFrame:
 
 def _real_forecast() -> pd.DataFrame:
     from logging_utils import get_fs
-    df = get_fs().get_feature_group("weather_forecast", version=1).read()
+    df = get_fs().get_feature_group("weather_forecast", version=2).read()
     df = df.sort_values("forecast_for").tail(24).reset_index(drop=True)
     df["forecast_for"] = pd.to_datetime(df["forecast_for"], utc=True).dt.tz_localize(None)
     return df

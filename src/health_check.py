@@ -11,7 +11,7 @@ TIME_COLUMNS = ["time", "run_time", "event_time", "forecast_for"]
 for name in ["weather_forecast", "forecast_ledger", "agent_call_log", "drift_log", "agent_state"]:
     print(f"\n===== {name}")
     try:
-        df = fs.get_feature_group(name, version=1).read()
+        df = fs.get_feature_group(name, version=2 if name == "weather_forecast" else 1).read()
     except Exception as e:
         print("  could not read:", str(e)[:200])
         continue

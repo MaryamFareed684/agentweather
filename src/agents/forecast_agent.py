@@ -100,7 +100,7 @@ def save_forecast(out: pd.DataFrame, run_time) -> None:
     df["run_time"] = pd.Timestamp(run_time)
     fg = get_fs().get_or_create_feature_group(
         name="weather_forecast",
-        version=1,
+        version=2,
         primary_key=["forecast_for"],
         event_time="forecast_for",
         description="Latest 24 hour forecast (the newest run wins for each hour)",
