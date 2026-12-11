@@ -11,7 +11,7 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
-  contents: read
+  contents: write
   issues: write      # to open a drift issue
   actions: write     # to start the training workflow
 
