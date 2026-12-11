@@ -1,5 +1,7 @@
 """AgentWeather dashboard (Week 5). Demo data now, Hopsworks later (see data.py)."""
+import json
 import math
+from pathlib import Path
 
 import pandas as pd
 import streamlit as st
@@ -110,7 +112,7 @@ with tab_today:
     st.markdown(ui.day_strip(list(df["time"]), strip_rows, daylight), unsafe_allow_html=True)
 
     st.markdown(ui.section("The details", "Dotted lines mark where the agents start an alert."), unsafe_allow_html=True)
-    st.plotly_chart(charts.forecast_grid(df), use_container_width=True, config={"displayModeBar": False})
+    st.plotly_chart(charts.forecast_grid(df), width="stretch", config={"displayModeBar": False})
 
     st.markdown(ui.section("Today's weather report"), unsafe_allow_html=True)
     report = data.load_report()
@@ -156,20 +158,40 @@ with tab_story:
     st.info("Plots and findings will be added from docs/eda_findings.md.")
 
 with tab_why:
-    st.markdown(ui.section("Why the model says this", "SHAP and LIME explanations go here."), unsafe_allow_html=True)
-    st.info("Plots will be added after src/explain.py runs.")
+    explain_dir = Path(__file__).parent / "assets" / "explain"
+    summary_file = explain_dir / "explain_summary.json"
+    if not summary_file.exists():
+        st.markdown(ui.section("Why the model says this", "SHAP and LIME explanations go here."), unsafe_allow_html=True)
+        st.info("Plots will be added after src/explain.py runs.")
+    else:
+        info = json.loads(summary_file.read_text(encoding="utf-8"))
+        st.markdown(ui.section("Why the model says this",
+                               "Two tools open the black box. SHAP shows how much each input pushed a forecast up or "
+                               "down. LIME changes the inputs a little and watches what the answer does."),
+                    unsafe_allow_html=True)
+        st.caption(f"Explained reading: {info['explained_reading']}, Pakistan time. The plots are made offline by "
+                   "src/explain.py from the models in the Model Registry, so this page stays fast.")
+        for m in info["metrics"].values():
+            st.markdown(ui.section(m["label"], m["sentences"]["model"]), unsafe_allow_html=True)
+            for kind, title in (("global", "What matters most, on average"), ("local", "This forecast"),
+                                ("lime", "A second opinion from LIME")):
+                left, right = st.columns([3, 2], gap="large")
+                left.image(str(explain_dir / m["images"][kind]), width="stretch")
+                right.markdown(f"**{title}**")
+                right.write(m["sentences"][kind])
+        st.caption("These tools show what the model uses. They do not show what causes the weather.")
 
 with tab_health:
     st.markdown(ui.section("Do the models beat “same as 24 hours ago”?",
                            "Test results from training. Where there is no bar, the simple guess was as good."),
                 unsafe_allow_html=True)
-    st.plotly_chart(charts.gain_bars(), use_container_width=True, config={"displayModeBar": False})
+    st.plotly_chart(charts.gain_bars(), width="stretch", config={"displayModeBar": False})
     st.markdown(ui.section("Is anything drifting?",
                            "Each square is a drift score divided by its limit. A square marked “limit” reached it."),
                 unsafe_allow_html=True)
     rows, ratios, cols = data.load_drift()
     if rows:
-        st.plotly_chart(charts.drift_heat(rows, ratios, cols), use_container_width=True,
+        st.plotly_chart(charts.drift_heat(rows, ratios, cols), width="stretch",
                         config={"displayModeBar": False})
         if any("(test)" in c for c in cols):
             st.caption("Columns marked (test) are drift checks we injected on purpose to prove the agent reacts.")

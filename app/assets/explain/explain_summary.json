@@ -1,0 +1,554 @@
+{
+  "explained_reading": "11 Dec, 12:00",
+  "metrics": {
+    "us_aqi": {
+      "label": "Air quality (AQI)",
+      "unit": "AQI points",
+      "kind": "regression",
+      "predicts_change": true,
+      "model_version": 1,
+      "rows_used": 400,
+      "forecast_value": 141.9644504268826,
+      "global_top": [
+        {
+          "feature": "pm2_5_lag24h",
+          "pretty": "PM2.5 24 h ago",
+          "mean_abs": 1.185373817785119,
+          "direction": "lowers"
+        },
+        {
+          "feature": "pm2_5_mean24h",
+          "pretty": "PM2.5, average of last 24 h",
+          "mean_abs": 1.038021878850656,
+          "direction": "lowers"
+        },
+        {
+          "feature": "us_aqi",
+          "pretty": "air quality now",
+          "mean_abs": 0.9358678321909254,
+          "direction": "lowers"
+        },
+        {
+          "feature": "us_aqi_mean3h",
+          "pretty": "air quality, average of last 3 h",
+          "mean_abs": 0.9241460117272348,
+          "direction": "lowers"
+        },
+        {
+          "feature": "us_aqi_lag1h",
+          "pretty": "air quality 1 h ago",
+          "mean_abs": 0.9228422824270949,
+          "direction": "lowers"
+        },
+        {
+          "feature": "us_aqi_mean6h",
+          "pretty": "air quality, average of last 6 h",
+          "mean_abs": 0.8546154229469829,
+          "direction": "lowers"
+        },
+        {
+          "feature": "pm2_5",
+          "pretty": "PM2.5 now",
+          "mean_abs": 0.8087084532659026,
+          "direction": "raises"
+        },
+        {
+          "feature": "month_sin",
+          "pretty": "month (sin)",
+          "mean_abs": 0.8026021807968285,
+          "direction": "lowers"
+        },
+        {
+          "feature": "us_aqi_lag3h",
+          "pretty": "air quality 3 h ago",
+          "mean_abs": 0.7728021748346902,
+          "direction": "lowers"
+        },
+        {
+          "feature": "pm2_5_diff1h",
+          "pretty": "PM2.5, change in last 1 h",
+          "mean_abs": 0.750740493809997,
+          "direction": "raises"
+        }
+      ],
+      "local_top": [
+        {
+          "feature": "pm2_5_diff3h",
+          "pretty": "PM2.5, change in last 3 h",
+          "value": -45.8,
+          "shap": -1.769590699308092
+        },
+        {
+          "feature": "pm2_5_mean24h",
+          "pretty": "PM2.5, average of last 24 h",
+          "value": 59.887499999999996,
+          "shap": -1.3348729988146215
+        },
+        {
+          "feature": "us_aqi",
+          "pretty": "air quality now",
+          "value": 154.0,
+          "shap": -1.2455796258637317
+        },
+        {
+          "feature": "us_aqi_mean3h",
+          "pretty": "air quality, average of last 3 h",
+          "value": 154.0,
+          "shap": -1.2339550915275388
+        },
+        {
+          "feature": "us_aqi_lag1h",
+          "pretty": "air quality 1 h ago",
+          "value": 154.0,
+          "shap": -1.2268351836609444
+        },
+        {
+          "feature": "pm2_5",
+          "pretty": "PM2.5 now",
+          "value": 10.2,
+          "shap": -1.1557283589025726
+        },
+        {
+          "feature": "us_aqi_mean6h",
+          "pretty": "air quality, average of last 6 h",
+          "value": 153.33333333333334,
+          "shap": -1.1368628698951606
+        },
+        {
+          "feature": "us_aqi_lag3h",
+          "pretty": "air quality 3 h ago",
+          "value": 153.0,
+          "shap": -1.029259278359188
+        }
+      ],
+      "lime": [
+        {
+          "feature": "us_aqi_lag1h",
+          "text": "us_aqi_lag1h > 144.00",
+          "pretty": "air quality 1 h ago > 144.00",
+          "weight": -2.3334507903080643
+        },
+        {
+          "feature": "us_aqi",
+          "text": "us_aqi > 144.00",
+          "pretty": "air quality now > 144.00",
+          "weight": -2.1007167184053173
+        },
+        {
+          "feature": "us_aqi_mean3h",
+          "text": "us_aqi_mean3h > 143.67",
+          "pretty": "air quality, average of last 3 h > 143.67",
+          "weight": -2.0927320188265175
+        },
+        {
+          "feature": "pm2_5_mean24h",
+          "text": "pm2_5_mean24h > 50.46",
+          "pretty": "PM2.5, average of last 24 h > 50.46",
+          "weight": -2.0161457554782203
+        },
+        {
+          "feature": "us_aqi_mean6h",
+          "text": "us_aqi_mean6h > 143.00",
+          "pretty": "air quality, average of last 6 h > 143.00",
+          "weight": -1.8534195006395364
+        },
+        {
+          "feature": "pm2_5_diff1h",
+          "text": "pm2_5_diff1h <= -3.70",
+          "pretty": "PM2.5, change in last 1 h <= -3.70",
+          "weight": -1.6734895175893019
+        },
+        {
+          "feature": "precipitation_mm_lag24h",
+          "text": "precipitation_mm_lag24h > 0.00",
+          "pretty": "rain 24 h ago > 0.00",
+          "weight": 1.583851514568077
+        },
+        {
+          "feature": "us_aqi_lag3h",
+          "text": "us_aqi_lag3h > 144.00",
+          "pretty": "air quality 3 h ago > 144.00",
+          "weight": -1.5002365381195835
+        }
+      ],
+      "lime_overlap_top5": 4,
+      "sentences": {
+        "global": "The biggest influence on the air quality forecast is PM2.5 24 h ago. Next come PM2.5, average of last 24 h and air quality now. When it is higher, the forecast goes down.",
+        "local": "On average the model expects a change of +0.2 AQI points in 24 hours. For this reading it expects -12.0. The biggest push down came from PM2.5, change in last 3 h.",
+        "lime": "LIME checks the same forecast another way: it changes the inputs a little and watches the answer. 4 of its top 5 inputs are also in the SHAP top 5.",
+        "model": "The model predicts the change over the next 24 hours, and the forecast is today's value plus this change."
+      },
+      "images": {
+        "global": "us_aqi_global.png",
+        "local": "us_aqi_local.png",
+        "lime": "us_aqi_lime.png"
+      }
+    },
+    "temperature_c": {
+      "label": "Temperature",
+      "unit": "\u00b0C",
+      "kind": "regression",
+      "predicts_change": false,
+      "model_version": 2,
+      "rows_used": 400,
+      "forecast_value": 16.011185184304335,
+      "global_top": [
+        {
+          "feature": "temperature_c",
+          "pretty": "temperature now",
+          "mean_abs": 5.592347541068636,
+          "direction": "raises"
+        },
+        {
+          "feature": "uv_index_mean24h",
+          "pretty": "UV, average of last 24 h",
+          "mean_abs": 0.2034910573402145,
+          "direction": "raises"
+        },
+        {
+          "feature": "temperature_c_lag24h",
+          "pretty": "temperature 24 h ago",
+          "mean_abs": 0.0654999171271767,
+          "direction": "mixed"
+        },
+        {
+          "feature": "humidity_pct_mean24h",
+          "pretty": "humidity, average of last 24 h",
+          "mean_abs": 0.06066511565888701,
+          "direction": "raises"
+        },
+        {
+          "feature": "uv_index_mean6h",
+          "pretty": "UV, average of last 6 h",
+          "mean_abs": 0.05088853744590932,
+          "direction": "raises"
+        },
+        {
+          "feature": "cloud_cover_pct",
+          "pretty": "cloud cover now",
+          "mean_abs": 0.05044548702566367,
+          "direction": "lowers"
+        },
+        {
+          "feature": "us_aqi_lag24h",
+          "pretty": "air quality 24 h ago",
+          "mean_abs": 0.038154062528248,
+          "direction": "lowers"
+        },
+        {
+          "feature": "month_cos",
+          "pretty": "month (cos)",
+          "mean_abs": 0.03706449493975919,
+          "direction": "lowers"
+        },
+        {
+          "feature": "us_aqi_mean24h",
+          "pretty": "air quality, average of last 24 h",
+          "mean_abs": 0.02637620495311908,
+          "direction": "lowers"
+        },
+        {
+          "feature": "month_sin",
+          "pretty": "month (sin)",
+          "mean_abs": 0.02616590522829498,
+          "direction": "mixed"
+        }
+      ],
+      "local_top": [
+        {
+          "feature": "temperature_c",
+          "pretty": "temperature now",
+          "value": 15.6,
+          "shap": -6.346445186677263
+        },
+        {
+          "feature": "humidity_pct_mean24h",
+          "pretty": "humidity, average of last 24 h",
+          "value": 89.29166666666667,
+          "shap": 0.19169660815735592
+        },
+        {
+          "feature": "uv_index_mean24h",
+          "pretty": "UV, average of last 24 h",
+          "value": 0.37083333333333335,
+          "shap": -0.17366931464587373
+        },
+        {
+          "feature": "month_cos",
+          "pretty": "month (cos)",
+          "value": 1.0,
+          "shap": -0.10648910460033137
+        },
+        {
+          "feature": "month_sin",
+          "pretty": "month (sin)",
+          "value": -2.4492935982947064e-16,
+          "shap": -0.0995502740329907
+        },
+        {
+          "feature": "temperature_c_lag24h",
+          "pretty": "temperature 24 h ago",
+          "value": 13.0,
+          "shap": -0.07885805073608103
+        },
+        {
+          "feature": "pm2_5_diff3h",
+          "pretty": "PM2.5, change in last 3 h",
+          "value": -45.8,
+          "shap": -0.030563871350761617
+        },
+        {
+          "feature": "cloud_cover_pct",
+          "pretty": "cloud cover now",
+          "value": 5.0,
+          "shap": 0.022268090879188338
+        }
+      ],
+      "lime": [
+        {
+          "feature": "temperature_c",
+          "text": "15.10 < temperature_c <= 24.40",
+          "pretty": "15.10 < temperature now <= 24.40",
+          "weight": -3.9264256737350016
+        },
+        {
+          "feature": "precip_sum_24h",
+          "text": "0.00 < precip_sum_24h <= 0.60",
+          "pretty": "0.00 < rain in the last 24 h <= 0.60",
+          "weight": 1.0767492794282243
+        },
+        {
+          "feature": "us_aqi_mean3h",
+          "text": "us_aqi_mean3h > 143.67",
+          "pretty": "air quality, average of last 3 h > 143.67",
+          "weight": -1.0084029984759366
+        },
+        {
+          "feature": "precipitation_mm_lag24h",
+          "text": "precipitation_mm_lag24h > 0.00",
+          "pretty": "rain 24 h ago > 0.00",
+          "weight": -0.9905942247089445
+        },
+        {
+          "feature": "precipitation_mm_diff1h",
+          "text": "precipitation_mm_diff1h <= 0.00",
+          "pretty": "rain, change in last 1 h <= 0.00",
+          "weight": -0.8328432159568194
+        },
+        {
+          "feature": "us_aqi",
+          "text": "us_aqi > 144.00",
+          "pretty": "air quality now > 144.00",
+          "weight": 0.8207314868337923
+        },
+        {
+          "feature": "us_aqi_diff3h",
+          "text": "0.00 < us_aqi_diff3h <= 2.00",
+          "pretty": "0.00 < air quality, change in last 3 h <= 2.00",
+          "weight": 0.8092279757351768
+        },
+        {
+          "feature": "precipitation_mm_diff3h",
+          "text": "precipitation_mm_diff3h <= 0.00",
+          "pretty": "rain, change in last 3 h <= 0.00",
+          "weight": 0.6830761224147643
+        }
+      ],
+      "lime_overlap_top5": 1,
+      "sentences": {
+        "global": "The biggest influence on the temperature forecast is temperature now. Next come UV, average of last 24 h and temperature 24 h ago. When it is higher, the forecast goes up.",
+        "local": "On average the model predicts 22.7 \u00b0C. For this reading it predicts 16.0. The biggest push up came from humidity, average of last 24 h. The biggest push down came from temperature now.",
+        "lime": "LIME checks the same forecast another way: it changes the inputs a little and watches the answer. 1 of its top 5 inputs are also in the SHAP top 5.",
+        "model": "The model predicts the value 24 hours from now."
+      },
+      "images": {
+        "global": "temperature_c_global.png",
+        "local": "temperature_c_local.png",
+        "lime": "temperature_c_lime.png"
+      }
+    },
+    "rain_probability": {
+      "label": "Chance of rain",
+      "unit": "percentage points",
+      "kind": "classification",
+      "predicts_change": false,
+      "model_version": 1,
+      "rows_used": 400,
+      "forecast_value": 2.600543549660809,
+      "global_top": [
+        {
+          "feature": "cloud_cover_pct",
+          "pretty": "cloud cover now",
+          "mean_abs": 0.5762919374846047,
+          "direction": "raises"
+        },
+        {
+          "feature": "precipitation_mm_mean3h",
+          "pretty": "rain, average of last 3 h",
+          "mean_abs": 0.47755357478734956,
+          "direction": "raises"
+        },
+        {
+          "feature": "precipitation_mm_mean6h",
+          "pretty": "rain, average of last 6 h",
+          "mean_abs": 0.47597552321395625,
+          "direction": "raises"
+        },
+        {
+          "feature": "humidity_pct_mean6h",
+          "pretty": "humidity, average of last 6 h",
+          "mean_abs": 0.34648713339772114,
+          "direction": "raises"
+        },
+        {
+          "feature": "precip_sum_24h",
+          "pretty": "rain in the last 24 h",
+          "mean_abs": 0.30565606972413123,
+          "direction": "raises"
+        },
+        {
+          "feature": "pressure_hpa_mean6h",
+          "pretty": "pressure, average of last 6 h",
+          "mean_abs": 0.30511058390712625,
+          "direction": "mixed"
+        },
+        {
+          "feature": "pressure_hpa_mean3h",
+          "pretty": "pressure, average of last 3 h",
+          "mean_abs": 0.28297019982686655,
+          "direction": "lowers"
+        },
+        {
+          "feature": "humidity_pct_mean3h",
+          "pretty": "humidity, average of last 3 h",
+          "mean_abs": 0.26819128992615754,
+          "direction": "raises"
+        },
+        {
+          "feature": "precipitation_mm",
+          "pretty": "rain now",
+          "mean_abs": 0.23962778933773674,
+          "direction": "raises"
+        },
+        {
+          "feature": "humidity_pct_lag24h",
+          "pretty": "humidity 24 h ago",
+          "mean_abs": 0.23291978234783778,
+          "direction": "raises"
+        }
+      ],
+      "local_top": [
+        {
+          "feature": "humidity_pct_mean6h",
+          "pretty": "humidity, average of last 6 h",
+          "value": 84.66666666666667,
+          "shap": 0.5903099078646302
+        },
+        {
+          "feature": "cloud_cover_pct",
+          "pretty": "cloud cover now",
+          "value": 5.0,
+          "shap": -0.43371944065909884
+        },
+        {
+          "feature": "precipitation_mm_lag24h",
+          "pretty": "rain 24 h ago",
+          "value": 0.5,
+          "shap": 0.35095835368100214
+        },
+        {
+          "feature": "pressure_hpa_mean3h",
+          "pretty": "pressure, average of last 3 h",
+          "value": 1018.4,
+          "shap": -0.3120968416982725
+        },
+        {
+          "feature": "precipitation_mm_mean6h",
+          "pretty": "rain, average of last 6 h",
+          "value": 0.0,
+          "shap": -0.3032459622772479
+        },
+        {
+          "feature": "pressure_hpa_mean6h",
+          "pretty": "pressure, average of last 6 h",
+          "value": 1018.5,
+          "shap": -0.29196372288497485
+        },
+        {
+          "feature": "humidity_pct_lag24h",
+          "pretty": "humidity 24 h ago",
+          "value": 87.0,
+          "shap": 0.28486704403408564
+        },
+        {
+          "feature": "precipitation_mm_mean3h",
+          "pretty": "rain, average of last 3 h",
+          "value": 0.0,
+          "shap": -0.21438219884842316
+        }
+      ],
+      "lime": [
+        {
+          "feature": "precipitation_mm_mean3h",
+          "text": "precipitation_mm_mean3h <= 0.00",
+          "pretty": "rain, average of last 3 h <= 0.00",
+          "weight": -2.3295598709331315
+        },
+        {
+          "feature": "precipitation_mm_mean6h",
+          "text": "precipitation_mm_mean6h <= 0.00",
+          "pretty": "rain, average of last 6 h <= 0.00",
+          "weight": -2.009260149644461
+        },
+        {
+          "feature": "humidity_pct_mean6h",
+          "text": "humidity_pct_mean6h > 77.50",
+          "pretty": "humidity, average of last 6 h > 77.50",
+          "weight": 1.5269097937561504
+        },
+        {
+          "feature": "precipitation_mm",
+          "text": "precipitation_mm <= 0.00",
+          "pretty": "rain now <= 0.00",
+          "weight": -1.3385731610027662
+        },
+        {
+          "feature": "precipitation_mm_diff3h",
+          "text": "precipitation_mm_diff3h <= 0.00",
+          "pretty": "rain, change in last 3 h <= 0.00",
+          "weight": -1.1390566378262765
+        },
+        {
+          "feature": "precipitation_mm_lag1h",
+          "text": "precipitation_mm_lag1h <= 0.00",
+          "pretty": "rain 1 h ago <= 0.00",
+          "weight": -1.1202167123525633
+        },
+        {
+          "feature": "precipitation_mm_lag3h",
+          "text": "precipitation_mm_lag3h <= 0.00",
+          "pretty": "rain 3 h ago <= 0.00",
+          "weight": -0.911166865193329
+        },
+        {
+          "feature": "humidity_pct_lag24h",
+          "text": "humidity_pct_lag24h > 79.00",
+          "pretty": "humidity 24 h ago > 79.00",
+          "weight": 0.8033254605941783
+        }
+      ],
+      "lime_overlap_top5": 3,
+      "sentences": {
+        "global": "The biggest influence on the chance of rain forecast is cloud cover now. Next come rain, average of last 3 h and rain, average of last 6 h. When it is higher, the forecast goes up.",
+        "local": "On average the model gives a 6 % chance of rain. For this reading it gives 3 %. The biggest push up came from humidity, average of last 6 h. The biggest push down came from cloud cover now.",
+        "lime": "LIME checks the same forecast another way: it changes the inputs a little and watches the answer. 3 of its top 5 inputs are also in the SHAP top 5.",
+        "model": "The model predicts the value 24 hours from now."
+      },
+      "images": {
+        "global": "rain_probability_global.png",
+        "local": "rain_probability_local.png",
+        "lime": "rain_probability_lime.png"
+      }
+    }
+  }
+}
