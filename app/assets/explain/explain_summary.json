@@ -191,7 +191,7 @@
       "predicts_change": false,
       "model_version": 2,
       "rows_used": 400,
-      "forecast_value": 16.011185184304335,
+      "forecast_value": 16.01118518430434,
       "global_top": [
         {
           "feature": "temperature_c",
@@ -309,13 +309,13 @@
           "feature": "temperature_c",
           "text": "15.10 < temperature_c <= 24.40",
           "pretty": "15.10 < temperature now <= 24.40",
-          "weight": -3.9264256737350016
+          "weight": -3.926425673735004
         },
         {
           "feature": "precip_sum_24h",
           "text": "0.00 < precip_sum_24h <= 0.60",
           "pretty": "0.00 < rain in the last 24 h <= 0.60",
-          "weight": 1.0767492794282243
+          "weight": 1.0767492794282254
         },
         {
           "feature": "us_aqi_mean3h",
@@ -327,31 +327,31 @@
           "feature": "precipitation_mm_lag24h",
           "text": "precipitation_mm_lag24h > 0.00",
           "pretty": "rain 24 h ago > 0.00",
-          "weight": -0.9905942247089445
+          "weight": -0.9905942247089444
         },
         {
           "feature": "precipitation_mm_diff1h",
           "text": "precipitation_mm_diff1h <= 0.00",
           "pretty": "rain, change in last 1 h <= 0.00",
-          "weight": -0.8328432159568194
+          "weight": -0.8328432159568206
         },
         {
           "feature": "us_aqi",
           "text": "us_aqi > 144.00",
           "pretty": "air quality now > 144.00",
-          "weight": 0.8207314868337923
+          "weight": 0.8207314868337925
         },
         {
           "feature": "us_aqi_diff3h",
           "text": "0.00 < us_aqi_diff3h <= 2.00",
           "pretty": "0.00 < air quality, change in last 3 h <= 2.00",
-          "weight": 0.8092279757351768
+          "weight": 0.8092279757351757
         },
         {
           "feature": "precipitation_mm_diff3h",
           "text": "precipitation_mm_diff3h <= 0.00",
           "pretty": "rain, change in last 3 h <= 0.00",
-          "weight": 0.6830761224147643
+          "weight": 0.6830761224147638
         }
       ],
       "lime_overlap_top5": 1,
@@ -492,7 +492,7 @@
           "feature": "precipitation_mm_mean3h",
           "text": "precipitation_mm_mean3h <= 0.00",
           "pretty": "rain, average of last 3 h <= 0.00",
-          "weight": -2.3295598709331315
+          "weight": -2.329559870933131
         },
         {
           "feature": "precipitation_mm_mean6h",
@@ -528,13 +528,13 @@
           "feature": "precipitation_mm_lag3h",
           "text": "precipitation_mm_lag3h <= 0.00",
           "pretty": "rain 3 h ago <= 0.00",
-          "weight": -0.911166865193329
+          "weight": -0.9111668651933289
         },
         {
           "feature": "humidity_pct_lag24h",
           "text": "humidity_pct_lag24h > 79.00",
           "pretty": "humidity 24 h ago > 79.00",
-          "weight": 0.8033254605941783
+          "weight": 0.8033254605941784
         }
       ],
       "lime_overlap_top5": 3,

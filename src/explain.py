@@ -63,7 +63,7 @@ def _style(ax):
 
 
 def _fig(height):
-    fig, ax = plt.subplots(figsize=(8.6, height), dpi=170)
+    fig, ax = plt.subplots(figsize=(8.6, height + 0.25), dpi=170)
     fig.patch.set_facecolor(BG)
     _style(ax)
     return fig, ax
@@ -128,8 +128,8 @@ def plot_local(items, base, final_part, label, unit, path):
     ax.barh([f'{pretty(i["feature"])} = {i["value"]:.3g}' for i in top], [i["shap"] for i in top],
             color=[WARM if i["shap"] > 0 else BLUE for i in top], height=0.62)
     ax.axvline(0, color=INK, linewidth=1)
-    ax.set_xlabel(f"Push on this forecast ({unit}). The model starts at {base:+.2f} and ends at {final_part:+.2f}.\n"
-                  "Orange pushes the forecast up, blue pushes it down.", color=SLATE, fontsize=9.5)
+    ax.set_xlabel(f"Push on this forecast ({unit})\nThe model starts at {base:+.2f} and ends at {final_part:+.2f}\n"
+                  "Orange pushes the forecast up, blue pushes it down", color=SLATE, fontsize=9.5)
     fig.tight_layout()
     fig.savefig(path, facecolor=BG)
     plt.close(fig)
@@ -240,7 +240,7 @@ def main():
     from registry import get_model_registry
     from training_pipeline import get_current_model, load_forecaster, model_name
 
-    df = load_all(use_cache=False)
+    df = load_all(use_cache=True)
     rows = get_training_rows(df)
     train, val, _ = time_split(rows, train_frac=0.85, val_frac=0.15)
     cols = [c for c in get_feature_cols(df) if c != "day"]
