@@ -10,9 +10,11 @@ Peshawar, Pakistan, for the next 24 hours:
 - UV index
 - Wind (speed and direction)
 
-Built for the 10Pearls SHINE Internship, Cohort 10. The full system will have
+Built for the 10Pearls SHINE Internship, Cohort 10. The system has
 a feature pipeline, model training, four LangGraph agents (forecast, alert,
 weather report, drift), GitHub Actions automation and a Streamlit dashboard.
+
+**Live dashboard:** https://agentweather-sfq5jlz8uw9qdognpmub4x.streamlit.app/
 
 ## City
 Peshawar (latitude 34.01, longitude 71.58). All timestamps use UTC.
@@ -58,11 +60,16 @@ src/         Python scripts
 notebooks/   Exploration notebooks
 data/raw/    Raw downloads
 docs/        Notes and answers
+app/         Streamlit dashboard and its data snapshot
+.github/workflows/  Hourly and training automation
 ```
 
 ## Status
 - Week 1: done (setup, live fetch, 90-day history, first look at the data)
-- Week 2: feature pipeline, backfill, EDA (next)
+- Week 2: done (feature pipeline, backfill, EDA)
+- Week 3: done (model training, evaluation, Model Registry)
+- Week 4: done (agents, logging, drift, GitHub Actions)
+- Week 5: dashboard live, explainability done; report and presentation in progress
 
 ## Week 2: Feature pipeline
 
@@ -220,3 +227,56 @@ Set these in GitHub (Settings, Secrets and variables, Actions) and in a local `.
 - Hopsworks jobs sometimes fail on the first try, so the code retries.
 - The precipitation (mm) forecast is flat, so rain alerts use rain probability.
 - Model drift needs 24 graded hours, so it is still early.
+
+## Week 5: Dashboard, explainability and deployment
+
+**Live dashboard:** https://agentweather-sfq5jlz8uw9qdognpmub4x.streamlit.app/
+
+The dashboard has five tabs:
+
+| Tab | What it shows |
+|---|---|
+| Today | One sentence about the day, the best time outside, a 24-hour hazard grid, charts with the alert limits, and the weather report |
+| Agents | What each of the four agents does, when it last ran, current alerts and the recent alert history |
+| Data story | The exploratory analysis from Week 2 (being added) |
+| Why the model says this | SHAP and LIME explanations for the AQI, temperature and rain models |
+| System health | How much better the models are than "same as 24 hours ago", the drift grid, LLM calls and failed calls |
+
+Test events (wrong-key calls, injected drift) are marked "test" so they are not mistaken for real problems.
+
+### How the dashboard gets its data
+
+The dashboard does not talk to Hopsworks. At the end of every hourly run, `src/export_snapshot.py` reads the logs and the newest forecast and writes small CSV files into `app/snapshot/`. The workflow commits them (message "Update dashboard snapshot [skip ci]"). The dashboard only reads these files.
+
+Why: the Hopsworks client is heavy for Streamlit Community Cloud, and this way no secret key is needed there.
+
+### Explainability
+
+`python src/explain.py` loads the current AQI (Ridge), temperature (Random Forest) and rain probability (Random Forest classifier) models from the Model Registry and makes, for each one:
+
+- a SHAP chart of the inputs that matter most on average,
+- a SHAP chart for one real forecast (the newest reading),
+- a LIME chart for the same forecast, and a plain sentence under each chart.
+
+The results are saved in `app/assets/explain/`. They are made offline because SHAP is slow and needs the models; the dashboard only shows the pictures.
+
+### Run the dashboard on your computer
+
+```
+pip install -r app/requirements.txt
+streamlit run app/streamlit_app.py
+```
+
+To refresh the data first: `python src/export_snapshot.py` (needs `HOPSWORKS_API_KEY` in `.env`).
+
+### Deployment
+
+Streamlit Community Cloud, branch `main`, main file `app/streamlit_app.py`, packages from `app/requirements.txt`. No secrets are needed on Streamlit Cloud.
+
+### Known limits (Week 5)
+
+- GitHub cron is best effort, so the dashboard sometimes says the forecast is older than 3 hours.
+- The `weather_forecast` table fails to save from GitHub for an unknown reason, so it is skipped there (`SKIP_FORECAST_TABLE=1`) and the dashboard reads the newest forecast from `forecast_ledger`.
+- Reports written by the template (when the LLM fails) are not stored yet, so the dashboard shows the newest LLM report.
+- For the temperature model, LIME and SHAP agree on only 1 of their top 5 inputs. LIME is less reliable for Random Forests.
+- The AQI inputs are very similar to each other (air quality now, 1 hour ago, 3 hours ago), so SHAP splits the credit between them.
