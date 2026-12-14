@@ -1,0 +1,10 @@
+{
+  "aqi_mean": 118.75,
+  "rows": 9414,
+  "first_day": "2025-11-01",
+  "last_day": "2026-11-28",
+  "hours_expected": 9414,
+  "rain_threshold_mm": 0.1,
+  "rain_hours_pct": 7.75,
+  "wind_mean": 1.08
+}

@@ -199,3 +199,24 @@ def load_drift(runs: int = 12):
     table = d.pivot_table(index="row", columns="when", values="ratio", aggfunc="max").sort_index()
     cols = [f"{c.day} {c:%b} {c:%H:%M}" + (" (test)" if c in test_runs else "") for c in table.columns]
     return list(table.index), table.fillna(0).values.tolist(), cols
+
+
+# ---------------------------------------------------------------------------
+# Data story: small tables made offline by src/export_eda.py (app/assets/eda/)
+# ---------------------------------------------------------------------------
+EDA_DIR = Path(os.getenv("EDA_DIR", Path(__file__).parent / "assets" / "eda"))
+BASELINE_NAMES = {"us_aqi": "Air quality (AQI)", "temperature_c": "Temperature (°C)", "humidity_pct": "Humidity (%)",
+                  "uv_index": "UV index", "precipitation_mm": "Rain (mm per hour)", "wind_speed_ms": "Wind speed (m/s)"}
+_EDA_NEEDED = ["hour_profile.csv", "month_profile.csv", "aqi_bands.csv", "correlation.csv", "lag24.csv", "eda_facts.json"]
+
+
+def load_eda():
+    """Return the exploratory-analysis tables as a dict, or None when src/export_eda.py has not been run."""
+    if not all((EDA_DIR / n).exists() for n in _EDA_NEEDED):
+        return None
+    out = {n.split(".")[0]: pd.read_csv(EDA_DIR / n) for n in ("hour_profile.csv", "month_profile.csv", "aqi_bands.csv", "lag24.csv")}
+    out["correlation"] = pd.read_csv(EDA_DIR / "correlation.csv", index_col=0)
+    out["facts"] = json.loads((EDA_DIR / "eda_facts.json").read_text(encoding="utf-8"))
+    base = EDA_DIR / "baseline.csv"
+    out["baseline"] = pd.read_csv(base) if base.exists() else None
+    return out

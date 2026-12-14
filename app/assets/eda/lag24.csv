@@ -1,0 +1,7 @@
+metric,corr_24h
+temperature_c,0.977
+uv_index,0.967
+humidity_pct,0.874
+us_aqi,0.771
+wind_speed_ms,0.326
+precipitation_mm,0.067

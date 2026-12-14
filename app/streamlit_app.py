@@ -8,6 +8,7 @@ import streamlit as st
 
 import charts
 import data
+import eda_text
 import rules
 import ui
 
@@ -153,9 +154,47 @@ with tab_agents:
                     'their history.</p>', unsafe_allow_html=True)
 
 with tab_story:
-    st.markdown(ui.section("What the data says", "The exploratory analysis from Week 2 goes here."),
-                unsafe_allow_html=True)
-    st.info("Plots and findings will be added from docs/eda_findings.md.")
+    eda = data.load_eda()
+    if eda is None:
+        st.markdown(ui.section("What the data says", "The exploratory analysis from Week 2."), unsafe_allow_html=True)
+        st.info("The charts appear after src/export_eda.py has been run once.")
+    else:
+        words = eda_text.build(eda)
+        chart_cfg = {"displayModeBar": False}
+        st.markdown(ui.section("What a year of Peshawar data says", words["intro"]), unsafe_allow_html=True)
+
+        st.markdown(ui.section("Every day follows the same rhythm", words["rhythm"]), unsafe_allow_html=True)
+        for slot, fig in zip(st.columns(3, gap="medium"), charts.hour_profile(eda["hour_profile"])):
+            slot.plotly_chart(fig, width="stretch", config=chart_cfg)
+
+        st.markdown(ui.section("The seasons swing far, and rain is rare", words["seasons"]), unsafe_allow_html=True)
+        for slot, fig in zip(st.columns(2, gap="medium"), charts.season_profile(eda["month_profile"])):
+            slot.plotly_chart(fig, width="stretch", config=chart_cfg)
+
+        st.markdown(ui.section("The air is rarely good", words["air"]), unsafe_allow_html=True)
+        fig_aqi, merged = charts.aqi_bar(eda["aqi_bands"])
+        st.plotly_chart(fig_aqi, width="stretch", config=chart_cfg)
+        st.markdown(ui.band_legend(merged, charts.BAND_COLORS), unsafe_allow_html=True)
+
+        st.markdown(ui.section("What moves together, and what does not", words["together"]), unsafe_allow_html=True)
+        st.plotly_chart(charts.corr_heat(eda["correlation"]), width="stretch", config=chart_cfg)
+
+        st.markdown(ui.section("Yesterday predicts today, but only for some things",
+                               words["yesterday"] + " The bars show how closely each value matches the same hour 24 hours earlier "
+                               "(1.00 is identical)."), unsafe_allow_html=True)
+        st.plotly_chart(charts.lag_bars(eda["lag24"]), width="stretch", config=chart_cfg)
+
+        st.markdown(ui.section("The simple guess every model must beat", words["baseline"]), unsafe_allow_html=True)
+        if eda["baseline"] is not None:
+            rows = [[data.BASELINE_NAMES.get(r.metric, r.metric), f"{r.RMSE:.2f}", f"{r.MAE:.2f}"]
+                    for r in eda["baseline"].itertuples()]
+            st.markdown(ui.log_table(["What is forecast", "RMSE", "MAE"], rows), unsafe_allow_html=True)
+        st.markdown(
+            '<p class="sect-note" style="margin-top:1rem">Rain is the hardest. “Same as now” gets 91.4 % of hours right for '
+            'rain or no rain, but always answering “no rain” gets 94.4 %. For wind direction the simple guess is off by 60° on '
+            'average, while a random guess would be off by about 90°.</p>', unsafe_allow_html=True)
+        st.caption("Limits: these are model estimates, not station measurements (the air quality most of all), and we have one "
+                   "year, so each season is seen only once. Findings are written up in docs/eda_findings.md.")
 
 with tab_why:
     explain_dir = Path(__file__).parent / "assets" / "explain"

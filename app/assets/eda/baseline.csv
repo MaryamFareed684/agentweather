@@ -1,0 +1,7 @@
+metric,RMSE,MAE
+us_aqi,19.782,14.839
+temperature_c,1.936,1.373
+humidity_pct,10.735,7.603
+uv_index,0.563,0.209
+precipitation_mm,0.586,0.115
+wind_speed_ms,0.916,0.634

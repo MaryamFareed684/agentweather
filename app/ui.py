@@ -176,3 +176,11 @@ def log_table(headers, rows):
     th = "".join(f"<th>{h(x)}</th>" for x in headers)
     trs = "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in rows)
     return f'<table class="log"><tr>{th}</tr>{trs}</table>'
+
+
+def band_legend(bands, colors):
+    """Key under the air quality bar: a colour chip, the band name, its share of hours."""
+    items = "".join(
+        f'<span><i style="background:{c}"></i><b>{h(r["band"])}</b>&nbsp;{r["share_pct"]:.1f} % ({int(r["hours"]):,} h)</span>'
+        for (_, r), c in zip(bands.iterrows(), colors))
+    return f'<div class="legend">{items}</div>'
