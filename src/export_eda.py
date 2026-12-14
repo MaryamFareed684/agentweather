@@ -24,6 +24,9 @@ BASE = ["temperature_c", "humidity_pct", "pressure_hpa", "uv_index", "wind_speed
         "us_aqi", "pm2_5", "pm10", "precipitation_mm"]
 LAG_METRICS = ["temperature_c", "uv_index", "humidity_pct", "us_aqi", "wind_speed_ms", "precipitation_mm"]
 
+# A rainy hour has more than this much rain (same rule as target_rain_24h in feature_pipeline.py)
+RAIN_MM = 0.1
+
 # US air quality bands: (name, upper limit)
 AQI_BANDS = [("Good", 50), ("Moderate", 100), ("Unhealthy for sensitive groups", 150),
              ("Unhealthy", 200), ("Very unhealthy", 300), ("Hazardous", 10_000)]
@@ -43,18 +46,9 @@ def prepare(df: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
-def pick_rain_threshold(df: pd.DataFrame) -> float:
-    """The EDA says it rains in 5.6 % of hours. Use the rule that gives the closest share."""
-    best, best_gap = 0.1, 1e9
-    for thr in (0.1, 0.01, 0.0):
-        share = 100 * (df["precipitation_mm"] > thr).mean() if thr == 0.0 else 100 * (df["precipitation_mm"] >= thr).mean()
-        if abs(share - DOC["rain_share"]) < best_gap:
-            best, best_gap = thr, abs(share - DOC["rain_share"])
-    return best
-
-
-def rainy(df: pd.DataFrame, thr: float) -> pd.Series:
-    return (df["precipitation_mm"] > 0) if thr == 0.0 else (df["precipitation_mm"] >= thr)
+def rainy(df: pd.DataFrame, thr: float = RAIN_MM) -> pd.Series:
+    """A rainy hour: more than 0.1 mm. This is the same rule as target_rain_24h in feature_pipeline.py."""
+    return df["precipitation_mm"] > thr
 
 
 def build(df: pd.DataFrame, out_dir: Path) -> dict:
@@ -73,7 +67,7 @@ def build(df: pd.DataFrame, out_dir: Path) -> dict:
     hour.round(3).reset_index().to_csv(out_dir / "hour_profile.csv", index=False)
 
     # 2. seasons: average per calendar month, and the share of rainy hours
-    thr = pick_rain_threshold(df) if "precipitation_mm" in df else 0.1
+    thr = RAIN_MM
     month = df.groupby(df["pkt"].dt.month)[[c for c in ("temperature_c", "humidity_pct", "uv_index", "us_aqi") if c in df]].mean()
     if "precipitation_mm" in df:
         month["rain_hours_pct"] = 100 * rainy(df, thr).groupby(df["pkt"].dt.month).mean()
@@ -126,7 +120,7 @@ def check_against_doc(f: dict) -> None:
              ("rainy hours %", f.get("rain_hours_pct"), DOC["rain_share"]), ("average wind m/s", f.get("wind_mean"), DOC["wind_mean"])]
     print("\nCheck against docs/eda_findings.md:")
     for name, got, want in pairs:
-        tol = 0 if name == "rows" else max(0.02 * abs(want), 0.01)
+        tol = 0 if name == "rows" else 0.06 if name == "rainy hours %" else max(0.02 * abs(want), 0.01)
         ok = got is not None and abs(got - want) <= tol
         print(f"  {'ok ' if ok else 'DIFF'}  {name}: file = {got}, document = {want}")
     if f["rows"] != f["hours_expected"]:
