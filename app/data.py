@@ -42,8 +42,6 @@ def forecast_age_text() -> str:
     df = _read("forecast_latest.csv")
     made = _pkt(df["run_time"]).iloc[0]
     text = f"Forecast made at {made:%H:%M} on {made.day} {made:%b}"
-    if pd.Timestamp.now(tz=PKT) - made > pd.Timedelta(hours=3):
-        text += " (pipeline paused)"
     return text
 
 

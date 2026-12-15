@@ -94,10 +94,6 @@ with tab_today:
                 ("Cloud cover", f"{now['cloud_cover_pct']} %")]
         st.markdown(ui.now_panel(rows, f"Measured at {now['time']}"), unsafe_allow_html=True)
 
-    if too_old:
-        st.info("The hourly pipeline is paused on purpose, because the free Hopsworks budget for the month is used up. "
-                "So this page shows the last forecast that was saved, from its first hour. "
-                "Everything else (agent logs, drift, explanations, data story) is real and was checked on the saved data.")
     st.markdown(ui.section(f"The next {len(df)} hours, hour by hour",
                            "Each square is one hour. The rows use the same limits as the alert agent."),
                 unsafe_allow_html=True)
