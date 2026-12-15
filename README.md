@@ -69,7 +69,11 @@ app/         Streamlit dashboard and its data snapshot
 - Week 2: done (feature pipeline, backfill, EDA)
 - Week 3: done (model training, evaluation, Model Registry)
 - Week 4: done (agents, logging, drift, GitHub Actions)
-- Week 5: dashboard live, explainability done; report and presentation in progress
+- Week 5: done (dashboard live, SHAP and LIME, agent metrics notebook, final report)
+
+**Final report (PDF):** [docs/AgentWeather_Report.pdf](docs/AgentWeather_Report.pdf)
+
+**Note:** the hourly pipeline is paused on purpose since 12 Dec 2026, because the free Hopsworks budget for the month was used up. The dashboard and all results use the data saved up to that date.
 
 ## Week 2: Feature pipeline
 
@@ -238,7 +242,7 @@ The dashboard has five tabs:
 |---|---|
 | Today | One sentence about the day, the best time outside, a 24-hour hazard grid, charts with the alert limits, and the weather report |
 | Agents | What each of the four agents does, when it last ran, current alerts and the recent alert history |
-| Data story | The exploratory analysis from Week 2 (being added) |
+| Data story | The exploratory analysis in six short chapters (daily rhythm, seasons, rain, air quality, what moves together, the simple baseline) |
 | Why the model says this | SHAP and LIME explanations for the AQI, temperature and rain models |
 | System health | How much better the models are than "same as 24 hours ago", the drift grid, LLM calls and failed calls |
 
@@ -273,7 +277,26 @@ To refresh the data first: `python src/export_snapshot.py` (needs `HOPSWORKS_API
 
 Streamlit Community Cloud, branch `main`, main file `app/streamlit_app.py`, packages from `app/requirements.txt`. No secrets are needed on Streamlit Cloud.
 
+### Agent metrics (notebook 03)
+
+`notebooks/03_agent_metrics.ipynb` checks the agents against what really happened (4 to 12 Dec 2026): LLM calls, alert quality (precision and recall), forecast accuracy against the "same as 24 hours before" baseline, drift flags, and the AQI finding. It reads the CSV files in `docs/eval_data/` (made by `src/export_eval_data.py`), so it runs without Hopsworks. Charts are saved in `docs/figures/`.
+
+| Result | Number |
+|---|---|
+| Real LLM calls that worked | 17 of 17, 2.3 s on average |
+| AQI alert precision / recall | 80% / 33% |
+| Metrics where the forecast beat the baseline (RMSE, live) | 5 of 6 (not temperature) |
+| Real drift flags | humidity and UV index |
+
+The AQI follows the 24-hour average of PM2.5 and PM10 (average difference 1.3 AQI points when calculated this way).
+
+### Pipeline paused
+
+Hopsworks free plan: 10 dollars a month. The hourly jobs used it up on 12 Dec 2026 and compute was frozen. Reads still work, writes are rejected. The pipeline is paused on purpose (timer off, workflows disabled). To run it again after the budget resets, enable the workflows in GitHub Actions and run it at most every 6 hours.
+
 ### Known limits (Week 5)
+
+- The hourly pipeline is paused, so the dashboard shows the forecast saved on 12 Dec.
 
 - GitHub cron is best effort, so the dashboard sometimes says the forecast is older than 3 hours.
 - The `weather_forecast` table fails to save from GitHub for an unknown reason, so it is skipped there (`SKIP_FORECAST_TABLE=1`) and the dashboard reads the newest forecast from `forecast_ledger`.
