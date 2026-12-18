@@ -1,0 +1,11 @@
+{
+  "us_aqi": 1,
+  "temperature_c": 3,
+  "humidity_pct": 2,
+  "uv_index": 1,
+  "precipitation_mm": 2,
+  "wind_speed_ms": 1,
+  "wind_dir_sin": 1,
+  "wind_dir_cos": 1,
+  "rain_probability": 1
+}

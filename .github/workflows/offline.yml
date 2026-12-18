@@ -1,0 +1,49 @@
+name: Offline forecast
+
+# Makes the forecast WITHOUT Hopsworks (no secrets needed). It uses the models saved in 'models/',
+# fetches data from Open-Meteo, updates the dashboard files and keeps the new rows in
+# data/offline_queue/ so they can be uploaded to Hopsworks later.
+
+on:
+  schedule:
+    - cron: "17 */3 * * *"     # every 3 hours at minute 17, UTC
+  workflow_dispatch:           # manual start button
+
+concurrency:
+  group: offline-forecast
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: requirements-ci.txt
+
+      - name: Install requirements
+        run: pip install -r requirements-ci.txt
+
+      - name: Forecast without Hopsworks
+        run: python src/offline_forecast.py
+
+      - name: Save the new files to the repository
+        run: |
+          git config user.name "agentweather-bot"
+          git config user.email "agentweather-bot@users.noreply.github.com"
+          git add app/snapshot data/offline_queue
+          if git diff --cached --quiet; then
+            echo "No change"
+          else
+            git commit -m "Offline forecast update [skip ci]"
+            git pull --rebase origin main
+            git push origin main
+          fi
