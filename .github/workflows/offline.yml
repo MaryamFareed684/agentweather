@@ -1,6 +1,6 @@
 name: Offline forecast
 
-# Makes the forecast WITHOUT Hopsworks (no secrets needed). It uses the models saved in 'models/',
+# Makes the forecast WITHOUT Hopsworks (only the report needs GROQ_API_KEY). It uses the models saved in 'models/',
 # fetches data from Open-Meteo, updates the dashboard files and keeps the new rows in
 # data/offline_queue/ so they can be uploaded to Hopsworks later.
 
@@ -20,6 +20,9 @@ jobs:
   run:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}     # only for the weather report (an LLM)
+      GROQ_MODEL: openai/gpt-oss-120b
     steps:
       - uses: actions/checkout@v4
 

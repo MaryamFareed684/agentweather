@@ -10,13 +10,13 @@
 | Offline forecast | `src/offline_forecast.py` | Fetches the last days from Open-Meteo, builds the same features, forecasts the next 24 hours with the same Forecast Agent code, updates `app/snapshot/forecast_latest.csv` and `observations_recent.csv` |
 | Queue | `data/offline_queue/` | Observation and feature rows saved locally. A row with the same hour is replaced by the newer one, so older rows get their 24-hour targets later |
 | Upload later | `src/sync_offline_queue.py` | Sends the queue to Hopsworks with the same `store()` function as the feature pipeline (no duplicates) |
-| Automation | `.github/workflows/offline.yml` | Runs every 3 hours on GitHub, needs no secret keys |
+| Automation | `.github/workflows/offline.yml` | Runs every 3 hours on GitHub; uses only the secret `GROQ_API_KEY` (for the report) |
 
-No Hopsworks login, no API key and no LLM are used by the offline run.
+No Hopsworks login or key is used. The only secret is `GROQ_API_KEY`, for the weather report: every 12 hours the offline run writes a new report with the Report Agent code (LLM, with a template as fallback) into `app/snapshot/offline_report.json`. The dashboard shows whichever report is newer, this one or the last one from the agent logs.
 
 ## What stays frozen
 
-The Agents tab (alerts history, LLM calls), the System health tab (drift) and the SHAP/LIME pictures come from the Hopsworks logs up to 12 Dec. They need the Alert, Report and Drift agents, which write to Hopsworks. The Today tab (forecast, hazard grid, best time outside) and the current weather are live again.
+The Agents tab (alert history, LLM calls), the System health tab (drift) and the SHAP/LIME pictures come from the Hopsworks logs up to 12 Dec. They need the Alert and Drift agents, which write to Hopsworks. The Today tab (forecast, hazard grid, best time outside, current weather and the weather report) is live again.
 
 ## Set up (once)
 

@@ -8,9 +8,12 @@ Steps:
 5. Update the dashboard files in app/snapshot/ (forecast_latest.csv, observations_recent.csv).
 6. Keep the new rows in data/offline_queue/, so src/sync_offline_queue.py can upload
    them to Hopsworks later, when the free budget is available again.
+7. Every 12 hours, write a new weather report with the Report Agent code (LLM from Groq,
+   template as fallback). It needs GROQ_API_KEY and it is saved in app/snapshot/offline_report.json.
 
-Run:  python src/offline_forecast.py            (needs only internet)
+Run:  python src/offline_forecast.py            (needs only internet; GROQ_API_KEY for the report)
       python src/offline_forecast.py --dry-run  (writes nothing)
+      python src/offline_forecast.py --report   (also write a new report now)
 """
 import argparse
 import json
@@ -36,6 +39,9 @@ QUEUE_DIR = ROOT / "data" / "offline_queue"
 # earlier, because the rows of the last 24 hours in Hopsworks still have no target.
 HOPSWORKS_LAST_HOUR = pd.Timestamp("2026-12-12 17:00", tz="UTC")
 QUEUE_FROM = HOPSWORKS_LAST_HOUR - pd.Timedelta(hours=30)
+
+REPORT_FILE = SNAPSHOT_DIR / "offline_report.json"
+REPORT_EVERY_H = 12    # write a new report when the last one is older than this
 
 STALE_HOURS = 3        # same rule as the Forecast Agent
 NORMAL_DAYS = 3        # fetch this many past days when the queue already exists
@@ -102,9 +108,42 @@ def merge_into_queue(path, new):
     return len(new)
 
 
+def report_due(run_time, force=False):
+    """True when there is no report yet, the last one is old, or the user asked for one."""
+    if force or not REPORT_FILE.exists():
+        return True
+    try:
+        last = pd.Timestamp(json.loads(REPORT_FILE.read_text(encoding="utf-8"))["time_utc"])
+    except Exception:
+        return True
+    return run_time - last >= pd.Timedelta(hours=REPORT_EVERY_H)
+
+
+def write_report(forecast, run_time):
+    """Weather report with the Report Agent code. No Hopsworks: the call log is switched off.
+
+    In: the forecast table (as made by post_process), run_time. Out: the source ('llm' or 'fallback').
+    """
+    import os
+    if not os.getenv("GROQ_API_KEY"):
+        print("No GROQ_API_KEY: the report was not updated.")
+        return None
+    from agents import llm_client
+    llm_client.log_agent_call = lambda *a, **k: None      # do not write to Hopsworks
+    from agents.report_agent import report_agent
+    out = report_agent({"forecast": forecast})
+    data = {"time_utc": run_time.isoformat(), "source": out["report_source"], **out["report"]}
+    REPORT_FILE.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"Report written (source: {out['report_source']}): {out['report']['headline']}")
+    if out["llm_error"]:
+        print("  LLM error:", out["llm_error"][:200])
+    return out["report_source"]
+
+
 def main():
     parser = argparse.ArgumentParser(description="Forecast without Hopsworks")
     parser.add_argument("--dry-run", action="store_true", help="write no files")
+    parser.add_argument("--report", action="store_true", help="also write a new report now")
     args = parser.parse_args()
 
     run_time = pd.Timestamp.now(tz="UTC")
@@ -142,6 +181,11 @@ def main():
     n_feat = merge_into_queue(QUEUE_DIR / "features.csv", result["features"].dropna(subset=result["feature_cols"]))
     (QUEUE_DIR / "feature_cols.json").write_text(json.dumps(result["feature_cols"]), encoding="utf-8")
     print(f"Dashboard files updated. Queue: {n_obs} observation rows, {n_feat} feature rows.")
+
+    if report_due(run_time, args.report):
+        write_report(result["forecast"], run_time)
+    else:
+        print("The last report is still new, no new report.")
 
 
 if __name__ == "__main__":

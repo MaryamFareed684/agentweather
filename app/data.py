@@ -42,6 +42,8 @@ def forecast_age_text() -> str:
     df = _read("forecast_latest.csv")
     made = _pkt(df["run_time"]).iloc[0]
     text = f"Forecast made at {made:%H:%M} on {made.day} {made:%b}"
+    if pd.Timestamp.now(tz=PKT) - made > pd.Timedelta(hours=3):
+        text += " (older than 3 hours)"
     return text
 
 
@@ -115,8 +117,32 @@ def load_alert_history(limit: int = 6) -> list:
     return items[::-1][:limit]
 
 
+def _offline_report():
+    """Report made by src/offline_forecast.py (when Hopsworks is not available), or None."""
+    path = SNAP / "offline_report.json"
+    if not path.exists():
+        return None
+    try:
+        d = json.loads(path.read_text(encoding="utf-8"))
+        when = pd.Timestamp(d["time_utc"]).tz_convert(PKT)
+        return dict(time=_fmt(when), source="llm" if d.get("source") == "llm" else "template",
+                    headline=d.get("headline", ""), summary=d.get("summary", ""),
+                    expect=d.get("what_to_expect", ""), advice=d.get("advice", ""), when=when)
+    except Exception:
+        return None
+
+
 def load_report():
-    """Newest report written by the LLM. Template reports are not stored yet, so we say so."""
+    """Newest report: the offline report or the newest LLM report from the agent logs, whichever is newer."""
+    logged = _logged_report()
+    offline = _offline_report()
+    if offline is not None and (logged is None or offline["when"] > logged["when"]):
+        return offline
+    return logged
+
+
+def _logged_report():
+    """Newest report written by the LLM in the agent logs. Template reports are not stored there."""
     calls = _calls()
     calls = calls[(calls["agent"] == "report_agent") & (calls["status"] == "ok")]
     if calls.empty:
