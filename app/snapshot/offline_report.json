@@ -1,8 +1,8 @@
 {
- "time_utc": "2026-12-22T02:42:44.110803+00:00",
+ "time_utc": "2026-12-22T19:24:04.304531+00:00",
  "source": "llm",
- "headline": "Mild temperatures and moderate air quality in Peshawar",
- "summary": "Temperatures will range from a low of 5 C early Wednesday to a high of 16 C mid‑day Tuesday. Humidity will stay between 50% and 90%.",
- "what_to_expect": "Air quality will be in the 127‑140 AQI range, reaching an Unhealthy for sensitive groups level at its peak. The UV index will peak at 2.4, which is moderate. Winds will be light, averaging 0.7 m/s with a maximum of 1.1 m/s, and the chance of rain will be up to 6%.",
- "advice": "No weather alerts are in effect. No special actions are needed."
+ "headline": "Peshawar cool day with Unhealthy air quality warning",
+ "summary": "Temperatures will stay between 5 °C and 16 °C, with the low near 5 °C around 07:00 and the high near 16 °C around 15:00. Humidity will range from 41 % to 86 % during the period.",
+ "what_to_expect": "Air quality will rise to an AQI of 152, classified as Unhealthy, with the peak around 20:00. UV index will reach a moderate 2.5 around 12:00. Wind will be gentle, averaging 0.7 m/s and reaching 0.9 m/s around 18:00, and the chance of rain will be at most 2 % near 09:00.",
+ "advice": "Caution: limit outdoor activity when AQI reaches up to 152 around 20:00."
 }
